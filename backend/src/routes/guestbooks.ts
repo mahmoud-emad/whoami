@@ -13,6 +13,23 @@ const errorMessage = (error: unknown): string => (error instanceof Error ? error
 export const guestbooksRouter: Router = express.Router();
 
 /**
+ * A handle as people type it: trimmed, lowercased, without a leading "@". "@Omdanii" and
+ * "omdanii" are the same answer.
+ */
+export const normalizeHandle = (value: unknown): string =>
+  (typeof value === 'string' ? value : '').trim().toLowerCase().replace(/^@+/, '').trim();
+
+/**
+ * Is `given` one of the configured anti-bot answers? The configured value may list several accepted
+ * answers separated by "|" (for example "mahmoud-emad|omdanii"). Never matches an empty answer.
+ */
+export const matchesAntiBotAnswer = (given: unknown, expected: string): boolean => {
+  const got = normalizeHandle(given);
+  if (!got) return false;
+  return expected.split('|').map(normalizeHandle).filter(Boolean).includes(got);
+};
+
+/**
  * Per-IP write throttle on the public sign endpoint.
  *
  * The anti-bot question is one fixed answer to a publicly readable question, so it stops a naive
@@ -53,7 +70,7 @@ guestbooksRouter.post('/guestbooks', async (req: Request, res: Response): Promis
 
     // The real spam gate. The form does the same check for a nicer error, but a bot posts
     // straight to this endpoint and never runs that code, so the server has to be the one
-    // that decides. Compared trimmed and case-insensitively — the question is a human
+    // that decides. Compared trimmed, case-insensitively and without a leading "@" — the question is a human
     // pleasantry, not a password, and rejecting "Blue" for "blue" only annoys real visitors.
     const guestbookConfig = await readConfig();
     const antiBot: AntiBotConfig =
@@ -69,7 +86,7 @@ guestbooksRouter.post('/guestbooks', async (req: Request, res: Response): Promis
         });
         return;
       }
-      if (givenAnswer.toLowerCase() !== expectedAnswer.toLowerCase()) {
+      if (!matchesAntiBotAnswer(givenAnswer, expectedAnswer)) {
         res.status(400).json({ error: 'That is not the right answer. Please try again.' });
         return;
       }

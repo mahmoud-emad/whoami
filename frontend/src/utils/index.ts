@@ -1,6 +1,7 @@
 // Every validation rule lives in ./validation and is re-exported here, so the existing
 // `import { nameRules } from '../utils'` call sites keep working unchanged.
 export * from './validation';
+import { matchesAntiBotAnswer, normalizeHandle } from './validation';
 
 /**
  * Anti-bot check for the guestbook.
@@ -9,17 +10,18 @@ export * from './validation';
  * hardcoded here, which made the guestbook unanswerable — and therefore unusable — on every other
  * install of this template. Callers pass `configuration.antiBot.answer`.
  *
- * Comparison is trimmed and case-insensitive. When nothing is configured the rule only insists on a
+ * Comparison is trimmed and case-insensitive, ignores a leading "@", and accepts several answers
+ * separated by "|". When nothing is configured the rule only insists on a
  * non-empty value; the server validates the answer for real, so an unconfigured client-side
  * expectation must not lock visitors out.
  */
 const antiBotRules = (expected: string) => [
   (v: string) => {
-    const want = (expected || '').trim().toLowerCase();
-    const got = (v || '').trim().toLowerCase();
+    const want = (expected || '').trim();
+    const got = normalizeHandle(v);
     if (!got) return 'This field is required';
     if (!want) return true;
-    return got === want || 'That answer is not correct, please try again.';
+    return matchesAntiBotAnswer(v, want) || 'That answer is not correct, please try again.';
   },
 ];
 

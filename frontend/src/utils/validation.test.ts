@@ -10,6 +10,7 @@ import {
   imageUrlRules,
   integerRules,
   linkRules,
+  matchesAntiBotAnswer,
   nameRules,
   signatureRules,
   tagsRules,
@@ -185,5 +186,28 @@ describe('signatureRules', () => {
   it('skips the length check when logging in', () => {
     accepts(signatureRules({ forLogin: true }), 'short');
     rejects(signatureRules({ forLogin: true }), '');
+  });
+});
+
+describe('anti-bot answer', () => {
+  const expected = 'mahmoud-emad|omdanii';
+
+  it.each(['omdanii', '@omdanii', '@Omdanii', '  OMDANII ', 'mahmoud-emad', '@mahmoud-emad', '@@Mahmoud-Emad'])(
+    'accepts %j',
+    (given) => {
+      expect(matchesAntiBotAnswer(given, expected)).toBe(true);
+    },
+  );
+
+  it.each(['', '@', '   ', 'omdani', 'mahmoud', 'mahmoud emad', '@someone', 'mahmoud-emad|omdanii'])(
+    'rejects %j',
+    (given) => {
+      expect(matchesAntiBotAnswer(given, expected)).toBe(false);
+    },
+  );
+
+  it('never matches when nothing is configured', () => {
+    expect(matchesAntiBotAnswer('anything', '')).toBe(false);
+    expect(matchesAntiBotAnswer('', '')).toBe(false);
   });
 });
