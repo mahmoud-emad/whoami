@@ -464,7 +464,7 @@ export const signatureRules = (options: { fieldName?: string; forLogin?: boolean
 
 /**
  * A handle as people actually type it: trimmed, lowercased, and without the "@" that most of them
- * put in front. "@Omdanii " and "omdanii" are the same answer. Mirrors `normalizeHandle` in the
+ * put in front. "@Alice " and "alice" are the same answer. Mirrors `normalizeHandle` in the
  * server's guestbook route — the server is the check that counts, this one is for a nicer error.
  */
 export const normalizeHandle = (value: unknown): string =>
@@ -472,7 +472,7 @@ export const normalizeHandle = (value: unknown): string =>
 
 /**
  * Does `given` match the configured anti-bot answer? The configured answer may list several
- * accepted answers separated by "|" (for example "mahmoud-emad|omdanii"); any one of them passes.
+ * accepted answers separated by "|" (for example "alice-dev|alice"); any one of them passes.
  */
 export const matchesAntiBotAnswer = (given: unknown, expected: unknown): boolean => {
   const got = normalizeHandle(given);

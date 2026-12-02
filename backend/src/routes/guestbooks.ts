@@ -21,7 +21,7 @@ export const normalizeHandle = (value: unknown): string =>
 
 /**
  * Is `given` one of the configured anti-bot answers? The configured value may list several accepted
- * answers separated by "|" (for example "mahmoud-emad|omdanii"). Never matches an empty answer.
+ * answers separated by "|" (for example "alice-dev|alice"). Never matches an empty answer.
  */
 export const matchesAntiBotAnswer = (given: unknown, expected: string): boolean => {
   const got = normalizeHandle(given);

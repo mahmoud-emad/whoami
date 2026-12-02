@@ -190,16 +190,16 @@ describe('signatureRules', () => {
 });
 
 describe('anti-bot answer', () => {
-  const expected = 'mahmoud-emad|omdanii';
+  const expected = 'alice-dev|alice';
 
-  it.each(['omdanii', '@omdanii', '@Omdanii', '  OMDANII ', 'mahmoud-emad', '@mahmoud-emad', '@@Mahmoud-Emad'])(
+  it.each(['alice', '@alice', '@Alice', '  ALICE ', 'alice-dev', '@alice-dev', '@@Alice-Dev'])(
     'accepts %j',
     (given) => {
       expect(matchesAntiBotAnswer(given, expected)).toBe(true);
     },
   );
 
-  it.each(['', '@', '   ', 'omdani', 'mahmoud', 'mahmoud emad', '@someone', 'mahmoud-emad|omdanii'])(
+  it.each(['', '@', '   ', 'alic', 'bob', 'alice dev', '@someone', 'alice-dev|alice'])(
     'rejects %j',
     (given) => {
       expect(matchesAntiBotAnswer(given, expected)).toBe(false);
